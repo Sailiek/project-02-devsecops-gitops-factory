@@ -1,8 +1,8 @@
 # Project 02 — DevSecOps & GitOps Factory
 
-**Requirements Specification — v1.0**  
-Date: December 21, 2026  
-Author: Ilias El Khlifi  
+**Requirements Specification — v1.0**
+Date: December 21, 2026
+Author: Ilias El Khlifi
 Status: Initial scope baseline; implementation pending.
 
 ## 1. Context and Purpose
