@@ -1,0 +1,93 @@
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.01"]
+[Round "-"]
+[White "SyntheticCoach"]
+[Black "SyntheticOpponentA"]
+[Result "1-0"]
+[Link "https://www.chess.com/game/live/900001"]
+[WhiteElo "1400"]
+[BlackElo "1380"]
+[TimeControl "600+5"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1-0
+
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.02"]
+[Round "-"]
+[White "SyntheticOpponentB"]
+[Black "syntheticcoach"]
+[Result "0-1"]
+[Link "https://www.chess.com/game/live/900002"]
+[WhiteElo "1410"]
+[BlackElo "1420"]
+[TimeControl "300+2"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 0-1
+
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.03"]
+[Round "-"]
+[White "SyntheticOpponentC"]
+[Black "SyntheticCoach"]
+[Result "1/2-1/2"]
+[Link "https://www.chess.com/game/live/900003"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 1/2-1/2
+
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.04"]
+[Round "-"]
+[White "SyntheticCoach"]
+[Black "SyntheticOpponentD"]
+[Result "0-1"]
+[Link "https://www.chess.com/game/live/900004"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 0-1
+
+[Event "Crazyhouse"]
+[Site "Chess.com"]
+[Date "2026.10.05"]
+[Round "-"]
+[White "SyntheticCoach"]
+[Black "SyntheticOpponentE"]
+[Result "1-0"]
+[Variant "Crazyhouse"]
+
+1. e4 e5 1-0
+
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.06"]
+[Round "-"]
+[White "SyntheticCoach"]
+[Black "SyntheticOpponentF"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "8/8/8/8/8/8/4k3/4K3 w - - 0 1"]
+
+1. Kf2 1-0
+
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.07"]
+[Round "-"]
+[White "SyntheticCoach"]
+[Black "SyntheticOpponentG"]
+[Result "1-0"]
+
+1. e4 e5 2. Ke3 1-0
+
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.10.08"]
+[Round "-"]
+[White "SyntheticOpponentH"]
+[Black "SyntheticOpponentI"]
+[Result "1/2-1/2"]
+[Link "https://www.chess.com/game/live/900008"]
+
+1. d4 d5 2. c4 e6 1/2-1/2

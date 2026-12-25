@@ -1,0 +1,9 @@
+[project]
+name = "chess-opening-api"
+version = "0.1.0"
+description = "Minimal reference API for chess opening data"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires a PostgreSQL database"]

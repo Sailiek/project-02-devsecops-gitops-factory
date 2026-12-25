@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+
+# Local configuration and personal game data
+.env.*
+!.env.example
+data/
+*.[pP][gG][nN]
+!tests/fixtures/synthetic_games.pgn

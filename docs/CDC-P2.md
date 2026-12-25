@@ -30,7 +30,7 @@ Guiding principles: automation, least privilege, version-controlled configuratio
 
 ## 3. Reference Application — Chess Opening API
 
-A lightweight chess opening application, independent of the personal Chess Opening Coach project. Its purpose is to provide a credible software delivery use case rather than become a substantial application development project in its own right.
+A lightweight, single-user chess opening application. Its purpose is to provide a credible software delivery use case rather than become a substantial application development project in its own right.
 
 ### P0 — Features
 

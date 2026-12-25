@@ -1,0 +1,2 @@
+Migration scripts are managed with Alembic. Set DATABASE_URL before running:
+  alembic upgrade head
