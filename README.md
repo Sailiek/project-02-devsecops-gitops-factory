@@ -4,12 +4,12 @@ A small FastAPI and PostgreSQL reference application. It imports dated games fro
 
 ## Local setup
 
-Use Python 3.10 or newer and install the declared Python dependencies in your own environment:
+Use Python 3.12 (validated in CI) and install the locked Python dependencies in your own environment:
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements.lock.txt
 ```
 
 Set `DATABASE_URL` to a PostgreSQL database, then apply the schema and import a PGN:
@@ -40,3 +40,11 @@ Errors use an `error` object with a stable `code` and human-readable `message`. 
 ## Tests
 
 Run the unit and API tests with `pytest`. Set `TEST_DATABASE_URL` to a dedicated disposable PostgreSQL test database (the integration test deletes data and drops the games table) to include the integration test. The tests use only the synthetic fixture in this repository.
+
+## Continuous integration
+
+GitHub Actions validates application tests, PostgreSQL integration, dependency reproducibility, secret detection, SAST and dependency vulnerability scanning.
+
+All four CI jobs are required before merging into the protected default branch.
+
+See [CI architecture and security quality gates](docs/ci.md) for implementation details and validation results.
