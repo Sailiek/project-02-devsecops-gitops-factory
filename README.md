@@ -52,3 +52,11 @@ See [CI architecture and security quality gates](docs/ci.md) for implementation 
 ## Container delivery
 
 See [Container build and software supply chain](docs/supply-chain.md) for security controls, registry publication and validation results.
+
+## Kubernetes and GitOps delivery
+
+The initial Kubernetes deployment is documented in [Kubernetes foundation](docs/kubernetes.md).
+
+The operational Kubernetes desired state is now maintained in the dedicated [GitOps repository](https://github.com/Sailiek/project-02-gitops).
+
+Argo CD manages staging and simulated production using Kustomize, immutable image digests, controlled promotion and Git-based rollback.
