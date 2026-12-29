@@ -1,0 +1,16 @@
+**
+
+!Dockerfile
+!.dockerignore
+!requirements-runtime.txt
+!requirements.lock.txt
+!app/
+!app/**
+!alembic/
+!alembic/**
+!alembic.ini
+
+**/__pycache__
+**/*.py[cod]
+**/.env*
+**/*.[pP][gG][nN]
