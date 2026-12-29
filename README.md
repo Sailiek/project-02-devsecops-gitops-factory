@@ -45,6 +45,10 @@ Run the unit and API tests with `pytest`. Set `TEST_DATABASE_URL` to a dedicated
 
 GitHub Actions validates application tests, PostgreSQL integration, dependency reproducibility, secret detection, SAST and dependency vulnerability scanning.
 
-All four CI jobs are required before merging into the protected default branch.
+All five CI validation jobs are required before merging into the protected default branch.
 
 See [CI architecture and security quality gates](docs/ci.md) for implementation details and validation results.
+
+## Container delivery
+
+See [Container build and software supply chain](docs/supply-chain.md) for security controls, registry publication and validation results.
