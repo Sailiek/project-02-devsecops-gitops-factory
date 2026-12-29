@@ -129,3 +129,157 @@ jobs:
             --severity HIGH,CRITICAL \
             --exit-code 1 \
             /scan
+
+  image:
+    name: Container build and security
+    needs: [tests, secrets, sast, sca]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build container image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --build-arg APP_VERSION="$GITHUB_SHA" \
+            --build-arg VCS_REF="$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            -t chess-opening-api:ci .
+
+      - name: Container smoke test
+        shell: bash
+        run: |
+          test "$(docker run --rm --entrypoint id chess-opening-api:ci -u)" = "10001"
+
+          docker run -d \
+            --name ci-api \
+            -p 127.0.0.1:18000:8000 \
+            chess-opening-api:ci
+
+          trap 'docker rm -f ci-api >/dev/null 2>&1 || true' EXIT
+
+          curl --fail --silent --show-error \
+            --retry 10 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:18000/health/live
+
+          curl --fail --silent --show-error \
+            http://127.0.0.1:18000/version |
+            python3 -c 'import json,os,sys; assert json.load(sys.stdin)["version"] == os.environ["GITHUB_SHA"]'
+
+      - name: Export container image
+        run: |
+          mkdir -p release reports
+
+          docker save -o release/image.tar chess-opening-api:ci
+
+          docker image inspect chess-opening-api:ci \
+            --format '{{.Id}}' > release/image-id.txt
+
+          cd release
+          sha256sum image.tar > image.tar.sha256
+
+      - name: Scan container image
+        run: |
+          docker run --rm \
+            -v "$PWD/release:/scan:ro" \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /scan/image.tar \
+            --scanners vuln \
+            --exit-code 0 \
+            --format json > reports/trivy-image.json
+
+      - name: Generate CycloneDX SBOM
+        run: |
+          docker run --rm \
+            --network none \
+            -v "$PWD/release:/scan:ro" \
+            anchore/syft:v1.54.0@sha256:0356562f495d432056237fbea5cbc2d4839c9c75cd500784a66de2e7cc95ca7c \
+            scan docker-archive:/scan/image.tar \
+            -o cyclonedx-json > reports/sbom.cdx.json
+
+      - name: Enforce image vulnerability policy
+        run: |
+          python3 scripts/check_image_vulnerabilities.py \
+            reports/trivy-image.json \
+            security/image-risk-acceptance.json
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: image-security-reports
+          path: reports/
+          retention-days: 30
+          if-no-files-found: warn
+          overwrite: true
+
+      - name: Upload validated image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: validated-container
+          path: release/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    name: Publish validated image to GHCR
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download validated image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: validated-container
+          path: release
+
+      - name: Verify and load image
+        run: |
+          cd release
+          sha256sum -c image.tar.sha256
+          docker load -i image.tar
+
+          test "$(docker image inspect chess-opening-api:ci --format '{{.Id}}')" \
+            = "$(cat image-id.txt)"
+
+      - name: Publish image
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          ref="${repo}:sha-${GITHUB_SHA}"
+
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+          trap 'docker logout ghcr.io' EXIT
+
+          docker tag chess-opening-api:ci "$ref"
+          docker push "$ref" | tee "$RUNNER_TEMP/push.log"
+
+          digest="$(sed -nE 's/.*digest: (sha256:[a-f0-9]{64}).*/\1/p' "$RUNNER_TEMP/push.log" | tail -n 1)"
+          test -n "$digest"
+
+          docker pull "${repo}@${digest}"
+
+          test "$(docker image inspect "${repo}@${digest}" --format '{{.Id}}')" \
+            = "$(cat release/image-id.txt)"
+
+          echo "Published image: ${repo}@${digest}" >> "$GITHUB_STEP_SUMMARY"
