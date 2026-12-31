@@ -2,6 +2,66 @@
 
 A small FastAPI and PostgreSQL reference application. It imports dated games from a local PGN file, stores games idempotently, and reports next-move frequencies with aggregated results.
 
+## Project overview
+
+This project implements a secure software delivery lifecycle, combining automated testing, DevSecOps quality gates, container supply-chain controls and Kubernetes GitOps delivery.
+
+The reference workload is a Chess Opening API built with FastAPI, SQLAlchemy and PostgreSQL. The application is intentionally small so that the project focuses on secure and reproducible delivery rather than application complexity.
+
+## Delivery architecture
+
+```mermaid
+flowchart TD
+    PR[Application pull request] --> CI[GitHub Actions quality gates]
+    CI --> Tests[Unit and PostgreSQL integration tests]
+    CI --> Security[Gitleaks / Semgrep / Trivy]
+    CI --> Container[Container build / image scan / SBOM]
+    Tests --> Main[Protected main]
+    Security --> Main
+    Container --> Main
+    Main --> Publish[Validated build and GHCR publication]
+    Publish --> Promotion[Operator-controlled digest promotion]
+    Promotion --> GitOps[GitOps pull request]
+    GitOps --> Argo[Argo CD]
+    Argo --> Stage[Staging]
+    Argo --> Prod[Simulated production - manual sync]
+```
+
+GitHub Actions does not require direct access to the Kubernetes cluster. Deployment promotion is controlled through a separate GitOps repository.
+
+## Validated outcomes
+
+- Reproducible application tests and PostgreSQL integration tests.
+- Mandatory CI quality gates and a demonstrated blocked security scenario.
+- Non-root OCI image, immutable digest, security reports and CycloneDX SBOM.
+- Restricted registry publication following CI validation.
+- GitOps self-healing, environment promotion and rollback.
+- Kubernetes workload hardening, network isolation and PostgreSQL least privilege.
+- Failed deployment detection and Git-based recovery.
+- 29,065 successful HTTP requests during a laboratory benchmark, with autoscaling from one to three replicas and back to one.
+
+## Repository responsibilities
+
+| Repository | Responsibility |
+|---|---|
+| This repository | Application, tests, CI, container supply chain |
+| [GitOps repository](https://github.com/Sailiek/project-02-gitops) | Operational Kubernetes manifests, Argo CD, deployment runbooks, benchmark and recovery evidence |
+
+## Project documentation
+
+- [Requirements and acceptance criteria](docs/CDC-P2.md)
+- [Final requirements validation](docs/acceptance.md)
+- [Continuous integration](docs/ci.md)
+- [Container supply-chain security](docs/supply-chain.md)
+- [Initial Kubernetes foundation](docs/kubernetes.md)
+- [Operational GitOps deployment](https://github.com/Sailiek/project-02-gitops)
+
+## Laboratory scope
+
+The deployment uses a single-node K3s cluster with simulated production, synthetic data and local persistent storage. Results are laboratory observations, not production capacity or availability guarantees.
+
+The security policy includes time-limited exceptions for known unfixed operating-system vulnerabilities. Passing the policy does not imply a vulnerability-free image.
+
 ## Local setup
 
 Use Python 3.12 (validated in CI) and install the locked Python dependencies in your own environment:
@@ -35,7 +95,7 @@ Games with malformed move records, unsupported variants, nonstandard starting po
 - `GET /version` — configured application version.
 - `GET /openings?moves=e2e4,e7e5&color=white` — games matching a legal UCI prefix and counts for each next move, including wins, draws, and losses from the configured player's perspective. `color` may be `white` or `black`; omit it to include both colors. Omit `moves` for the root.
 
-Errors use an `error` object with a stable `code` and human-readable `message`. Logs are JSON and contain fixed event names only.
+Errors use an `error` object with a stable `code` and human-readable `message`. Application events use structured JSON with fixed event names. Uvicorn access logs use their standard text format.
 
 ## Tests
 
