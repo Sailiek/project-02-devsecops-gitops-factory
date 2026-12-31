@@ -267,6 +267,17 @@
       "cve": "CVE-2026-9538",
       "package": "perl-base",
       "version": "5.40.1-6+deb13u1"
+    },
+    {
+      "cve": "CVE-2026-159452",
+      "package": "libsqlite3-0",
+      "version": "3.46.1-7+deb13u2",
+      "reviewed_on": "2026-12-31",
+      "reason": "No Debian Trixie fix available. SQLite FTS5 is enabled in the base image, but no direct SQLite usage was identified in application or migration code. PostgreSQL is used by both environments. Temporary acceptance for the isolated homelab only, with non-root workloads, read-only root filesystems and restricted network access.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-159452",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-159452"
+      ]
     }
   ]
 }
