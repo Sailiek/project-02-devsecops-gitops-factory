@@ -69,3 +69,17 @@ ghcr.io/sailiek/project-02-devsecops-gitops-factory@sha256:3cea07f701547097fc2ce
 - Public GHCR access is a laboratory simplification.
 - Private registries require dedicated pull authentication
   and least-privilege permissions.
+
+## Vulnerability reassessment — 2026-12-31
+
+Before the v1.0.0 release, the deployed baseline image was rescanned using the pinned Trivy version and current vulnerability data.
+
+- Initial result: 53 temporarily accepted findings and one blocking HIGH vulnerability (CVE-2026-159452).
+- Debian Trixie had no available fix for the affected libsqlite3-0 package.
+- FTS5 was confirmed enabled, but no direct SQLite usage was identified in application or migration code. Both environments use PostgreSQL.
+- A narrowly scoped exception was added after reviewing applicability, compensating controls and upstream security references.
+- Final policy result: 54 temporarily accepted occurrences, zero blocking findings.
+
+The acceptance applies only to the isolated homelab and retains the existing expiry of 2027-01-15. It does not represent remediation, proof of non-exploitability or production risk acceptance.
+
+The severity thresholds and enforcement script remain unchanged.
